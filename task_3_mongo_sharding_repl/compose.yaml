@@ -1,0 +1,252 @@
+name: mongo-sharding-repl
+services:
+  mongodb_config:
+    image: dh-mirror.gitverse.ru/mongo:latest
+    container_name: mongodb_config
+    restart: always
+    ports:
+      - "27017:27017"
+    networks:
+      app-network:
+        ipv4_address: 173.17.0.10
+    command:
+      [
+        "--configsvr",
+        "--replSet",
+        "config_server",
+        "--bind_ip_all",
+        "--port",
+        "27017"
+      ]
+    healthcheck:
+      test: ["CMD", "mongosh", "--port", "27017", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      start_period: 10s
+
+
+  mongodb_shard_1_primary:
+    container_name: mongodb_shard_1_primary
+    image: dh-mirror.gitverse.ru/mongo:latest
+    restart: always
+    ports:
+      - "27018:27018"
+    networks:
+      app-network:
+        ipv4_address: 173.17.0.9
+    command:
+      [
+        "--shardsvr",
+        "--replSet",
+        "mongodb_shard_1",
+        "--bind_ip_all",
+        "--port",
+        "27018"
+      ]
+    healthcheck:
+      test: [ "CMD", "mongosh", "--port", "27018", "--eval", "db.adminCommand('ping')" ]
+      interval: 5s
+      start_period: 10s
+
+
+  mongodb_shard_1_secondary_1:
+    container_name: mongodb_shard_1_secondary_1
+    image: dh-mirror.gitverse.ru/mongo:latest
+    restart: always
+    ports:
+      - "27028:27028"
+    networks:
+      app-network:
+    command:
+      [
+        "--shardsvr",
+        "--replSet",
+        "mongodb_shard_1",
+        "--bind_ip_all",
+        "--port",
+        "27028"
+      ]
+    healthcheck:
+      test: [ "CMD", "mongosh", "--port", "27028", "--eval", "db.adminCommand('ping')" ]
+      interval: 5s
+      start_period: 10s
+
+  mongodb_shard_1_secondary_2:
+    container_name: mongodb_shard_1_secondary_2
+    image: dh-mirror.gitverse.ru/mongo:latest
+    restart: always
+    ports:
+      - "27038:27038"
+    networks:
+      app-network:
+    command:
+      [
+        "--shardsvr",
+        "--replSet",
+        "mongodb_shard_1",
+        "--bind_ip_all",
+        "--port",
+        "27038"
+      ]
+    healthcheck:
+      test: [ "CMD", "mongosh", "--port", "27038", "--eval", "db.adminCommand('ping')" ]
+      interval: 5s
+      start_period: 10s
+
+  mongodb_shard_1_secondary_3:
+    container_name: mongodb_shard_1_secondary_3
+    image: dh-mirror.gitverse.ru/mongo:latest
+    restart: always
+    ports:
+      - "27048:27048"
+    networks:
+      app-network:
+    command:
+      [
+        "--shardsvr",
+        "--replSet",
+        "mongodb_shard_1",
+        "--bind_ip_all",
+        "--port",
+        "27048"
+      ]
+    healthcheck:
+      test: [ "CMD", "mongosh", "--port", "27048", "--eval", "db.adminCommand('ping')" ]
+      interval: 5s
+      start_period: 10s
+
+  mongodb_shard_2_primary:
+    container_name: mongodb_shard_2_primary
+    image: dh-mirror.gitverse.ru/mongo:latest
+    restart: always
+    ports:
+      - "27019:27019"
+    networks:
+      app-network:
+        ipv4_address: 173.17.0.8
+    command:
+      [
+        "--shardsvr",
+        "--replSet",
+        "mongodb_shard_2",
+        "--bind_ip_all",
+        "--port",
+        "27019"
+      ]
+    healthcheck:
+      test: [ "CMD", "mongosh", "--port", "27019", "--eval", "db.adminCommand('ping')" ]
+      interval: 5s
+      start_period: 10s
+
+
+  mongodb_shard_2_secondary_1:
+    container_name: mongodb_shard_2_secondary_1
+    image: dh-mirror.gitverse.ru/mongo:latest
+    restart: always
+    ports:
+      - "27029:27029"
+    networks:
+      app-network:
+    command:
+      [
+        "--shardsvr",
+        "--replSet",
+        "mongodb_shard_2",
+        "--bind_ip_all",
+        "--port",
+        "27029"
+      ]
+    healthcheck:
+      test: [ "CMD", "mongosh", "--port", "27029", "--eval", "db.adminCommand('ping')" ]
+      interval: 5s
+      start_period: 10s
+
+  mongodb_shard_2_secondary_2:
+    container_name: mongodb_shard_2_secondary_2
+    image: dh-mirror.gitverse.ru/mongo:latest
+    restart: always
+    ports:
+      - "27039:27039"
+    networks:
+      app-network:
+    command:
+      [
+        "--shardsvr",
+        "--replSet",
+        "mongodb_shard_2",
+        "--bind_ip_all",
+        "--port",
+        "27039"
+      ]
+    healthcheck:
+      test: [ "CMD", "mongosh", "--port", "27039", "--eval", "db.adminCommand('ping')" ]
+      interval: 5s
+      start_period: 10s
+
+  mongodb_shard_2_secondary_3:
+    container_name: mongodb_shard_2_secondary_3
+    image: dh-mirror.gitverse.ru/mongo:latest
+    restart: always
+    ports:
+      - "27049:27049"
+    networks:
+      app-network:
+    command:
+      [
+        "--shardsvr",
+        "--replSet",
+        "mongodb_shard_2",
+        "--bind_ip_all",
+        "--port",
+        "27049"
+      ]
+    healthcheck:
+      test: [ "CMD", "mongosh", "--port", "27049", "--eval", "db.adminCommand('ping')" ]
+      interval: 5s
+      start_period: 10s
+
+  mongodb_router:
+    container_name: mongodb_router
+    image: dh-mirror.gitverse.ru/mongo:latest
+    restart: always
+    ports:
+      - "27020:27020"
+    networks:
+      app-network:
+        ipv4_address: 173.17.0.7
+    command:
+      [
+        "mongos",
+        "--configdb",
+        "config_server/mongodb_config:27017",
+        "--bind_ip_all",
+        "--port",
+        "27020"
+      ]
+    healthcheck:
+      test: [ "CMD", "mongosh", "--port", "27020", "--eval", "db.adminCommand('ping')" ]
+      interval: 5s
+      start_period: 10s
+
+  pymongo_api:
+    container_name: pymongo_api
+    build: 
+      context: api_app
+      dockerfile: Dockerfile
+    depends_on:
+      - mongodb_router
+    ports:
+      - "8080:8080"
+    environment:
+      MONGODB_URL: "mongodb://mongodb_router:27020"
+      MONGODB_DATABASE_NAME: "somedb"
+    networks:
+      app-network:
+
+networks:
+  app-network:
+    driver: bridge
+    ipam:
+      driver: default
+      config:
+        - subnet: 173.17.0.0/16
+
